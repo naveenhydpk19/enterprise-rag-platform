@@ -1,0 +1,47 @@
+aws:
+  region: us-east-1
+  sagemaker_role: arn:aws:iam::ACCOUNT_ID:role/SageMakerExecutionRole
+  s3_bucket: your-rag-bucket
+
+opensearch:
+  host: your-opensearch-domain.us-east-1.es.amazonaws.com
+  port: 443
+  index_name: enterprise-kb
+  embedding_dim: 1024
+
+pgvector:
+  host: your-rds-host.us-east-1.rds.amazonaws.com
+  port: 5432
+  database: ragdb
+  user: raguser
+  password: ${PGVECTOR_PASSWORD}
+
+embeddings:
+  provider: cohere
+  model: embed-english-v3.0
+  batch_size: 96
+
+retrieval:
+  top_k: 10
+  rerank_top_n: 4
+  hybrid_alpha: 0.6      # weight for dense vs sparse (0=sparse, 1=dense)
+  chunk_size: 512
+  chunk_overlap: 64
+
+llm:
+  provider: bedrock
+  model_id: anthropic.claude-3-sonnet-20240229-v1:0
+  max_tokens: 1024
+  temperature: 0.1
+
+langsmith:
+  project: enterprise-rag-platform
+  api_url: https://api.smith.langchain.com
+
+evaluation:
+  dataset_path: data/eval_dataset.json
+  metrics:
+    - faithfulness
+    - answer_relevancy
+    - context_precision
+    - context_recall
