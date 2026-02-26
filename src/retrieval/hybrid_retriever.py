@@ -8,10 +8,20 @@ import logging
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-import cohere
-from langchain.schema import BaseRetriever, Document
-from langchain_community.vectorstores import OpenSearchVectorSearch
-from opensearchpy import OpenSearch
+from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
+
+# Optional production imports — not required in local mode
+try:
+    import cohere
+except ImportError:
+    cohere = None
+try:
+    from langchain_community.vectorstores import OpenSearchVectorSearch
+    from opensearchpy import OpenSearch
+except ImportError:
+    OpenSearchVectorSearch = None
+    OpenSearch = None
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +36,7 @@ class HybridSearchConfig:
     min_score: float = 0.0
 
 
-class HybridRetriever(BaseRetriever):
+class HybridRetriever:
     """
     Combines OpenSearch ANN (kNN) with BM25 lexical search.
     Results are merged via reciprocal rank fusion then reranked
@@ -49,16 +59,15 @@ class HybridRetriever(BaseRetriever):
     #  Public interface                                                    #
     # ------------------------------------------------------------------ #
 
-    def get_relevant_documents(self, query: str) -> List[Document]:
+    def _get_relevant_documents(self, query: str) -> List[Document]:
         dense_docs = self._dense_search(query)
         sparse_docs = self._bm25_search(query)
         merged = self._reciprocal_rank_fusion(dense_docs, sparse_docs)
         reranked = self._rerank(query, merged)
         return reranked[: self.config.rerank_top_n]
 
-    async def aget_relevant_documents(self, query: str) -> List[Document]:
-        # Sync fallback — swap for async client in prod
-        return self.get_relevant_documents(query)
+    async def _aget_relevant_documents(self, query: str) -> List[Document]:
+        return self._get_relevant_documents(query)
 
     # ------------------------------------------------------------------ #
     #  Private helpers                                                     #

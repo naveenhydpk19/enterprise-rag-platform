@@ -19,7 +19,7 @@ from langchain_community.document_loaders import (
     S3FileLoader,
 )
 from langchain_community.vectorstores import OpenSearchVectorSearch
-from langchain.schema import Document
+from langchain_core.documents import Document
 
 logger = logging.getLogger(__name__)
 
